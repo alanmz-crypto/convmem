@@ -4272,6 +4272,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/plans/FOLLOWUPS-chroma-embed-identity.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/plans/INVARIANTS-watch-incremental-index.md",
       "class": "include",
       "reason": "combined-system maintenance file"
