@@ -179,8 +179,9 @@ Local checks miss two things CI catches; run both.
    `pylint --disable=all --enable=duplicate-code $(git ls-files '*.py')` reports 71 findings on a
    clean tree; more than that fails the pylint gate. Also keep `chroma_store.py` under the 1,000-line cap.
 4. Governed bookkeeping, in this order: update the sha256 of a hashed file in
-   `config/repository-knowledge/openclaw-watch-scope-v1.json` and keep its `unrelated` list sorted
-   for any new file; regenerate `docs/plans/R2B-V2-WRITER-COVERAGE-INVENTORY.json` **last** with
+   `config/repository-knowledge/openclaw-watch-scope-v1.json`, and add an `unrelated` entry, in
+   sorted position, for every new tracked path (a new test or a new document fails the manifest
+   test until it is classified); regenerate `docs/plans/R2B-V2-WRITER-COVERAGE-INVENTORY.json` **last** with
    `write_v2_inventory_file()`; commit; then run the nine governed files
    (`test_r2b_v2_corrective_viii`, `test_r2b_v2_implementation_revision`, `test_r2b_v2_coverage`,
    `test_repository_knowledge_committed_manifest`, `test_repository_knowledge_scope`,
@@ -189,4 +190,4 @@ Local checks miss two things CI catches; run both.
    tree (the manifest test skips on a dirty one).
 5. The full suite has 265 environment-dependent failures locally (213 failed and 52 errors) that are
    the same on `main`; compare failing test ids with a run of the base commit, not counts. At the
-   time of writing 3,742 tests pass.
+   time of writing (`c88181c` plus docs) 3,745 tests pass.
