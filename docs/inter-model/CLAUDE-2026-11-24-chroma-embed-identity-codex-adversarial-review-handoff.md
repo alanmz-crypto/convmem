@@ -706,3 +706,32 @@ Codex confirmed independently: reload and aliases (a raw client under a distinct
 **Final state of the branch for the pull request:** 35 commits ahead of `origin/main` (`f10d67d`, unchanged); 21 files changed, 18 outside `docs/` (about 5,800 added lines, mostly tests); the code is `a730284`. Verified on it: full suite = the 265 baseline failing ids exactly, none new; the six identity files 366 passed and 1 xfailed; the nine governed-inventory files 84 passed on a clean tree; lint clean; the real-corpus census reproduces all 122,843 rows (minimum cosine 0.999991) in 666 s; nothing was ever written or created beside the live store.
 
 **Follow-ups, in one list.** (1) Close the store when `open_chroma_for_verify`'s first read raises; validate sequence ids; capture probe output as bytes and validate the executable; an empty-queue test. (2) Reader lock lifetime (R7-3). (3) The mixed-SQLite-library hazard (R7-4), a design decision. (4) Provider `BaseException` context (R7-5). (5) An HNSW segment substituted outside Chroma (the fingerprint covers SQLite state). (6) `open_chroma_for_read` and `refine.py:628` creating unmarked collections; the `ingest.py` summary-vector tag loss (needs a reviewed re-pin of three baseline hashes); refusing a mismatched write into a collection that holds vectors; `FileGenerationStore.stage_rows`; the other name-only collection queries and unescaped URIs. (7) Print six decimals for the minimum cosine in the doctor detail.
+
+---
+
+## After the review: merge, what CI found, and the round-8 follow-ups
+
+**Merge.** The change landed as PR #422, squash-merged to `main` as `003f96f`. Its tree is byte-identical to the last commit reviewed and tested (`7b90b2d`), and `main` is green on CodeQL and the pylint-and-pytest workflow.
+
+**What CI found that local checks had not.** The first CI run failed twice; both are worth knowing before the next change in this area.
+
+| CI result | Cause | Resolution |
+|---|---|---|
+| Pylint regression gate: one new `R0801 duplicate-code` finding (71 to 72) | Six keyword lines of a `build_chunk_artifact` call in a new test repeated a call in `tests/test_index_loud_failures.py`. `R0801` is computed across the whole repository, so a per-file lint cannot see it. | The options are passed as a mapping (`7b90b2d`). Confirmed by running `scripts/pylint_regression_gate.py ci` on CI's own report with that one finding removed: PASS. |
+| pytest: `tests/test_chroma_write_guard.py::test_native_crash_mid_write_leaves_the_shared_index_clean` failed once (`sqlite3.OperationalError: attempt to write a readonly database` in `vector_census`, after a writer is killed mid-save) | Not traced to a cause. The test, its worker and `chroma_write_guard.py` are not in the change, and the only change on the worker's write path is a no-op for untagged vectors. | Re-running only that job on the same commit passed. Run 40 times each on `origin/main` and on the branch under the CI launcher (two CPU cores each) it failed 0 and 0 times, and 0 of 30 and 0 of 30 with the CPU heavily contended. Treated as a timing-dependent flake; if it recurs on `main`, it needs its own ticket. |
+
+**Two gaps in the local verification, now closed.** (1) The write-guard tests only run correctly under the CI launcher (`python -I -S -B tests/_safe_harbor_t3_worker.py run-guard`, which sets `SAFE_HARBOR_T3_BOOTSTRAPPED`); under plain pytest 16 of them fail locally even on `main`, so a full-suite comparison against a local baseline cannot see them. (2) Duplicate-code needs a whole-repository run: `pylint --disable=all --enable=duplicate-code $(git ls-files '*.py')` gives 71 on a clean tree.
+
+**Round-8 follow-ups, fixed** on `fix/2026-11-29-chroma-embed-identity-followups` (`6064f68`); each has a test that fails without it (12 guards mutation-checked, all caught):
+
+| Review finding | Change |
+|---|---|
+| Medium: a failed verification open left a Chroma client cached, so a later run on the repaired copy refused | `open_chroma_for_verify` closes its store if its first read raises. The restore drill, the orphan inventory and chunk expansion share the opener. |
+| Medium: malformed sequence ids lost information or escaped the command | `_sequence` refuses NULL, booleans, floats, text, negatives and empty blobs; the fingerprint reports it as a `sqlite3.DatabaseError` naming the collection. Matches `_seq_id_strict` in `chroma_write_guard.py`. **Not changed:** no width is imposed on a blob (the review's 33-byte example), because the Chroma version that wrote blobs is not the one installed and there is no decoder here to judge one by. |
+| Low: a warm client with other `Settings` raised a bare `ValueError` | The open is a refusal that names the cause. |
+| Low: two probe failures escaped `HeaderProbeError` | Output is read as bytes; an empty `sys.executable` is a probe error. |
+| Surviving mutations (`max(default=0)`, the `bytearray` branch) | Tests for an empty log and a `bytearray` sequence id. |
+
+Verified on `6064f68`: the identity and restore-drill files 405 passed and 1 xfailed; the nine governed-inventory files 84 passed on a clean tree; lint clean and duplicate-code 71 (the baseline); the write-guard suite 24 passed under the CI launcher; the full suite is exactly the 265 baseline failing ids, none new (3,742 passed, up 32 for the new tests).
+
+**Still open** (unchanged from the lists above, with the round-8 items removed): reader lock lifetime; the mixed-SQLite-library hazard (a design decision); provider `BaseException` context; an HNSW segment substituted outside Chroma; `open_chroma_for_read` and `refine.py:628` creating unmarked collections; the `ingest.py` summary-vector tag loss (needs a reviewed re-pin of three baseline hashes); refusing a mismatched write into a collection that already holds vectors; `FileGenerationStore.stage_rows`; the other name-only collection queries and unescaped URIs; six decimals for the minimum cosine in the doctor detail (`doctor.py`). **Operator steps, not yet done:** the real `--write` attestation of the live store and then `[index] require_embed_identity = true`; both wait for an explicit go.
