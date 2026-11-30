@@ -88,20 +88,26 @@ def may_create_wal_files(chroma_dir: str | Path) -> bool:
     an unexpected answer): that is not evidence the file is safe or unsafe, and the cause is kept.
     """
     db = _db_path(chroma_dir)
+    if not isinstance(sys.executable, str) or not sys.executable:
+        raise HeaderProbeError(
+            f"could not run the header probe for {db.name}: this process has no Python interpreter path"
+        )
     try:
+        # Bytes, not text: a wrapper that prints something undecodable must not escape as a
+        # UnicodeDecodeError from inside subprocess.
         done = subprocess.run(
             [sys.executable, "-I", "-S", "-c", _HEADER_PROBE, str(db)],
-            capture_output=True, text=True, timeout=30, check=False,
+            capture_output=True, timeout=30, check=False,
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise HeaderProbeError(
             f"could not run the header probe for {db.name}: {type(exc).__name__}: {exc}"
         ) from exc
-    out = done.stdout.strip()
+    out = done.stdout.decode("ascii", "replace").strip()
     if done.returncode != 0 or not out:
         raise HeaderProbeError(
             f"the header probe for {db.name} failed (exit {done.returncode}): "
-            f"{done.stderr.strip()[:200] or 'no output'}"
+            f"{done.stderr.decode('utf-8', 'replace').strip()[:200] or 'no output'}"
         )
     if out == "missing":
         return False
@@ -460,10 +466,22 @@ def collection_identity_facts(chroma_dir: str | Path, collection_name: str) -> C
 
 
 def _sequence(value: object) -> int:
-    """A sequence id as an integer, whether stored as one or as a historical big-endian blob."""
+    """A sequence id as an integer, whether stored as one or as a historical big-endian blob.
+
+    Only the two shapes Chroma writes are accepted (the repo's own ``_seq_id_strict`` in
+    ``chroma_write_guard`` draws the same line): a non-negative integer, or a non-empty blob read
+    as big-endian. Anything else (NULL, a boolean, a float, text, a negative number, an empty blob)
+    would be silently coerced to a number by ``int()``, so two different tables could fingerprint
+    alike, and is refused with ``ValueError`` instead. No width is imposed on a blob: the version of
+    Chroma that wrote blobs is not the one installed, so there is no decoder here to judge one by.
+    """
     if isinstance(value, (bytes, bytearray)):
+        if not value:
+            raise ValueError("an empty sequence id")
         return int.from_bytes(value, "big")
-    return int(value or 0)  # type: ignore[call-overload]
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    raise ValueError(f"an unsupported sequence id {value!r} ({type(value).__name__})")
 
 
 def collection_change_fingerprint(chroma_dir: str | Path, collection_name: str) -> tuple[int, int, int, int]:
@@ -495,6 +513,8 @@ def collection_change_fingerprint(chroma_dir: str | Path, collection_name: str) 
                 default=0,
             )
         return len(sequences), max(sequences, default=0), sum(sequences), logged
+    except ValueError as exc:  # a sequence id Chroma never writes: the table is not what it claims to be
+        raise sqlite3.DatabaseError(f"{collection_name}: the stored sequence ids are malformed: {exc}") from exc
     finally:
         conn.close()
 

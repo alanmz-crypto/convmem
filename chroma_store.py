@@ -111,8 +111,12 @@ def open_chroma_for_verify(chroma_dir: str) -> "ChromaStore":
     missing collection fails instead of mutating the restored store.
     """
     store = ChromaStore(chroma_dir, create_collections=False)
-    # Touch primary collection so open fails early if restore is incomplete.
-    store._collection(UNITS)
+    try:
+        # Touch primary collection so open fails early if restore is incomplete.
+        store._collection(UNITS)
+    except BaseException:
+        store.close()  # the caller never receives the store, so nothing else would release it
+        raise
     return store
 
 
