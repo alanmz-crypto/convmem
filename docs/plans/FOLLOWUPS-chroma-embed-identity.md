@@ -157,8 +157,9 @@ Ordered by value for the effort. "Needs" says what blocks starting.
 
 ## D. Verification debt and housekeeping
 
-- **GitHub CI has not run on the follow-up commits** until a pull request exists. The pytest job
-  takes about 1 hour 20 minutes and is the only place the full launcher runs. The first PR's run
+- **GitHub CI is the only place the full launcher runs**, and its pytest job takes about 1 hour
+  20 minutes, so a change in this area is not verified until it has run there. The follow-up
+  change that added this file (PR #423) was green on all six checks. The first PR's run
   failed once, in `tests/test_chroma_write_guard.py::test_native_crash_mid_write_leaves_the_shared_index_clean`
   (`attempt to write a readonly database` in `vector_census`); a rerun passed and 140 local runs
   under the CI launcher did not reproduce it. If it recurs on `main`, it needs its own ticket.
