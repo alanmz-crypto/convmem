@@ -19,13 +19,14 @@ import pytest
 from chromadb.errors import NotFoundError
 
 import chroma_embed_attestation as attestation_mod
-from chroma_embed_attestation import AttestationError, attest_collections, main
+from chroma_embed_attestation import AttestationError, SpotCheck, attest_collections, main
 from chroma_embed_identity import sidecar_path
 from chroma_readonly import HeaderProbeError, _sequence, collection_change_fingerprint, may_create_wal_files
 from chroma_store import SUMMARIES, UNITS, open_chroma_for_verify
 
 # Helpers and the ``stores`` fixture only (importing the fixture registers it); no test_* names.
 from tests.test_chroma_embed_attestation import (  # pylint: disable=unused-import
+    DIM,
     MODEL,
     POPULATION,
     _config,
@@ -215,5 +216,48 @@ def test_a_client_holding_the_copy_with_other_settings_is_a_refusal_naming_the_c
         assert warm.get_collection(UNITS).count() == POPULATION  # untouched and still usable
     finally:
         SharedSystemClient.clear_system_cache()
+
+    assert not sidecar_path(live).exists()
+
+
+# --------------------------------------------------------------------------------------
+# A refusal prints the cosine at the precision it was compared at
+# --------------------------------------------------------------------------------------
+
+JUST_BELOW = 0.989996  # four places would print this as 0.9900 and the threshold, 0.99, beside it
+
+
+def test_a_row_just_under_the_threshold_is_refused_with_a_score_that_is_visibly_under_it(
+    stores: tuple[Path, Path],
+) -> None:
+    """Reviewed: ``cosine 0.9900 < 0.99`` reads as a contradiction; the score is 0.989996."""
+    live, copy = stores
+
+    with mock.patch.object(attestation_mod, "cosine", return_value=JUST_BELOW):
+        with pytest.raises(AttestationError, match=r"\(cosine 0\.989996 < 0\.99\)"):
+            attest_collections(live, copy, model=MODEL, embed=embedder(MODEL), names=(UNITS,), write=True)
+
+    assert not sidecar_path(live).exists()
+
+
+def test_a_collection_minimum_just_under_the_threshold_is_refused_with_the_same_precision(
+    stores: tuple[Path, Path],
+) -> None:
+    """The collection-level check repeats the row check; it is unreachable while the row check runs first,
+    so the check result is supplied directly."""
+    live, copy = stores
+    measured = SpotCheck(
+        collection=UNITS,
+        population=POPULATION,
+        sample_size=POPULATION,
+        dimension=DIM,
+        min_cosine=JUST_BELOW,
+        mean_cosine=1.0,
+        seed=0,
+    )
+
+    with mock.patch.object(attestation_mod, "spot_check", return_value=measured):
+        with pytest.raises(AttestationError, match=r"\(minimum cosine 0\.989996 < 0\.99\)"):
+            attest_collections(live, copy, model=MODEL, embed=embedder(MODEL), names=(UNITS,), write=True)
 
     assert not sidecar_path(live).exists()

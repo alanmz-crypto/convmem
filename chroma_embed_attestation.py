@@ -287,7 +287,7 @@ def spot_check(  # pylint: disable=too-many-arguments,too-many-locals
                     if fail_below is not None and score < fail_below:
                         raise AttestationError(
                             f"{name}: re-embedding with the claimed model does not reproduce the stored "
-                            f"vector of row {doc_id!r} (cosine {score:.4f} < {fail_below}); "
+                            f"vector of row {doc_id!r} (cosine {score:.6f} < {fail_below}); "
                             "the claimed model is not the model that made it"
                         )
                     scores.append(score)
@@ -545,7 +545,7 @@ def attest_collections(  # pylint: disable=too-many-arguments,too-many-locals
         if check.min_cosine < threshold:
             raise AttestationError(
                 f"{name}: re-embedding with {claimed!r} does not reproduce the stored vectors "
-                f"(minimum cosine {check.min_cosine:.4f} < {threshold}); "
+                f"(minimum cosine {check.min_cosine:.6f} < {threshold}); "
                 "the claimed model is not the model that made them"
             )
         fingerprints[name] = check.fingerprint

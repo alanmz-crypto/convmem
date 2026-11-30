@@ -365,6 +365,14 @@ def test_an_attested_detail_says_how_much_was_sampled() -> None:
     assert verdict.status == PASS and "sampled 50 of 1000" in verdict.detail
 
 
+def test_an_attested_detail_shows_the_minimum_cosine_to_six_places() -> None:
+    """Four places would print the real store's 0.999991 as 1.0000, which reads as an exact match."""
+    verdict = _judge(attestation=_attestation(min_cosine=0.999991, threshold=0.99))
+
+    assert verdict.status == PASS
+    assert "min cosine 0.999991," in verdict.detail and "1.0000" not in verdict.detail
+
+
 # --------------------------------------------------------------------------------------
 # Real scratch stores through the I/O wrapper
 # --------------------------------------------------------------------------------------
