@@ -3,8 +3,8 @@
 Open work left after the embedding-identity change (PR #422, squash-merged as `003f96f`) and its
 round-8 hardening. This file is the durable list: each entry says what is open, where, why it was
 not done, what it needs, and how to know it is finished. It is not an arc brief; there is no
-`STATUS-` file for this work because nothing here is a milestone gate, only a backlog and two
-operator steps.
+`STATUS-` file for this work because nothing here is a milestone gate, only a backlog and the
+instructions for repeating the attestation.
 
 Background and the full review history: [`docs/inter-model/CLAUDE-2026-11-24-chroma-embed-identity-codex-adversarial-review-handoff.md`](../inter-model/CLAUDE-2026-11-24-chroma-embed-identity-codex-adversarial-review-handoff.md).
 
@@ -24,30 +24,29 @@ git history are the record). When a new gap is found, add it with the same field
   only the first vector written into an empty collection.
 - Round-8 hardening, the doctor and refusal precision change, and the CI findings are recorded in
   the handoff document above.
+- **The maintainer's store is attested and strict.** On 2026-12-01 (UTC) both legacy collections were
+  attested from a full re-embedding of the 2026-11-30 snapshot's `chroma` directory: 117,103 of
+  117,103 rows of `knowledge_units` (minimum cosine 0.999991) and 6,231 of 6,231 rows of
+  `conversation_summaries` (minimum 0.999998), with no failed row. The sidecar and its `.lock` sit
+  beside the live Chroma directory, `[index] require_embed_identity = true` is set, and `convmem
+  doctor` reports PASS under it. Rows added to the live store after the snapshot are not covered
+  (the detail says "restore copy at attestation time"). To turn strict off, set the key to `false`
+  or remove it.
 
-## A. Operator steps (each needs an explicit go from the owner)
+## A. Repeating the attestation (reference)
 
-Nothing in A has been run against the live store. Neither is a code change.
-
-### A1. Write the real attestation
-
-| | |
-|---|---|
-| **Why** | Without the sidecar, doctor reports the two legacy collections as unattested (WARN), and strict mode cannot be turned on. |
-| **Preconditions** | A **fresh** restore of the newest valid snapshot's `chroma` directory into an empty, private scratch directory (a stale restore attests stale vectors; the earlier restores are from before the follow-up fixes). Procedure and the restored-path derivation: [`ARCHITECTURE-chroma-restore-drill.md`](ARCHITECTURE-chroma-restore-drill.md). `restic` may exit 1 on `lchown` messages for parent directories; check that the restored directory has the same files and `chroma.sqlite3` size as the live one and contains no symlinks. Ollama running with the configured embed model (`nomic-embed-text:latest`). No other process may write to the restore copy. |
-| **Command** | `python chroma_embed_attestation.py --config <config.toml> --restore-copy <restored chroma root> --sample-size all --write` (add `--note` for a free-text record). Without `--write` it is a dry run that writes nothing. |
-| **Writes** | `chroma.embed-attestation.json` and a `.lock` file **beside** the live Chroma directory. Nothing inside it. |
-| **Expect** | About 11 minutes for roughly 123,000 rows (measured: 180 rows per second). Exit 0, no failed rows, minimum cosine about 0.99999 on both collections (measured on the 2026-11-24 snapshot: 0.999991 and 0.999997). |
-| **Done when** | `convmem doctor` reports `attested legacy`, with the detail "restore copy at attestation time … min cosine 0.99999x" (six decimals). Rows added to the live store after the snapshot are not covered; the detail says so. |
-
-### A2. Turn on strict identity
+Done once (see above). Repeat it when doctor stops reporting `attested legacy`: a collection was
+recreated (the sidecar is bound to the collection's UUID and dimension), the embedding model was
+changed on purpose (re-embed first), or the sidecar was removed. Doctor names the reason. It is not a
+code change, and it writes beside the live store, so it needs the owner's go each time.
 
 | | |
 |---|---|
-| **Why** | Makes a missing or non-matching attestation a doctor FAIL instead of a WARN. |
-| **Precondition** | A1 done, and doctor shows `attested legacy` for both collections with a full-population check (a sampled attestation is refused under strict). |
-| **Change** | `[index] require_embed_identity = true` (see `config.example.toml`). |
-| **Rollback** | Set it to `false` or remove it. |
+| **Preconditions** | A **fresh** restore of the newest valid snapshot's `chroma` directory into an empty, private scratch directory (a stale restore attests stale vectors). The repo's own restic runner does it (`resolve_snapshot` and `_run_restic` in `restic_snapshot.py`, credentials through `BackupContext.from_env_file`): `restore <snapshot> --target <empty dir> --include <live chroma dir>`. Background and the restored-path derivation: [`ARCHITECTURE-chroma-restore-drill.md`](ARCHITECTURE-chroma-restore-drill.md). `restic` exits 1 on `lchown` messages for parent directories when the target is unprivileged; that is the only error to accept. Check that the restored directory has the same files as the live one (12 files, 3 directories at the time of writing), no symlinks, and a `chroma.sqlite3` no larger than the live one. Ollama running with the configured embed model (`nomic-embed-text:latest`). No other process may write to the restore copy. |
+| **Command** | `python chroma_embed_attestation.py --restore-copy <restored chroma root> --sample-size all --write --note "<free text>"`. Without `--write` it is a dry run that writes nothing; with it, nothing is written unless every row was checked and reproduced. |
+| **Writes** | `chroma.embed-attestation.json` and a `.lock` file **beside** the live Chroma directory (mode 600). Nothing inside it. |
+| **Expect** | About 11 to 12 minutes for roughly 123,000 rows. Exit 0, no failed rows, minimum cosine about 0.99999 on both collections. |
+| **Done when** | `convmem doctor` reports `attested legacy` for both collections, with "sampled N of N rows" (strict refuses a sample) and the minimum cosine to six decimals. |
 
 ## B. Code follow-ups
 
@@ -163,9 +162,6 @@ Ordered by value for the effort. "Needs" says what blocks starting.
   failed once, in `tests/test_chroma_write_guard.py::test_native_crash_mid_write_leaves_the_shared_index_clean`
   (`attempt to write a readonly database` in `vector_census`); a rerun passed and 140 local runs
   under the CI launcher did not reproduce it. If it recurs on `main`, it needs its own ticket.
-- **The old remote branch** `fix/2026-11-24-chroma-collection-embed-identity` can be deleted; the
-  squash merge made it redundant.
-- **Stale local restores** made for dry runs can be removed once A1 is done with a fresh one.
 
 ## How to verify a change in this area
 
