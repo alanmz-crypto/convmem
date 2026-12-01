@@ -798,12 +798,12 @@ def test_a_header_probe_that_fails_says_so_and_is_not_read_as_unsafe_or_safe(
     from chroma_readonly import HeaderProbeError, may_create_wal_files
 
     live, _ = stores
-    ok = subprocess.CompletedProcess([], 0, stdout="not a header\n", stderr="")
+    ok = subprocess.CompletedProcess([], 0, stdout=b"not a header\n", stderr=b"")
     effects = {
         "cannot-start": PermissionError("subprocesses are not allowed here"),
         "timeout": subprocess.TimeoutExpired(cmd="probe", timeout=30),
         "banner": None,
-        "nonzero": subprocess.CompletedProcess([], 3, stdout="", stderr="boom"),
+        "nonzero": subprocess.CompletedProcess([], 3, stdout=b"", stderr=b"boom"),
     }
     effect = effects[failure]
     patched = (

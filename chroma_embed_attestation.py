@@ -189,6 +189,17 @@ def _embed_row(embed: EmbedFn, name: str, doc_id: str, document: str) -> list[fl
     raise AssertionError("unreachable")  # pragma: no cover
 
 
+def _open_copy(copy_dir: Path, name: str) -> Any:
+    """Open the restore copy for scoring; Chroma refusing the open is a refusal of the run."""
+    try:
+        return open_chroma_for_verify(str(copy_dir))
+    except ValueError as exc:  # e.g. "an instance of Chroma already exists for <path> with different settings"
+        raise AttestationError(
+            f"{name}: could not open the restore copy: {type(exc).__name__}: {exc} (if another client in "
+            "this process holds the copy, run the attestation in a fresh process)"
+        ) from exc
+
+
 def spot_check(  # pylint: disable=too-many-arguments,too-many-locals
     copy_dir: str | Path,
     name: str,
@@ -225,7 +236,7 @@ def spot_check(  # pylint: disable=too-many-arguments,too-many-locals
     dimension = 0
     # The restore-drill opener: get_collection only, so nothing is ever created.
     try:
-        with contextlib.closing(open_chroma_for_verify(str(copy_dir))) as store:
+        with contextlib.closing(_open_copy(copy_dir, name)) as store:
             # A system this process already holds for the path can serve an index older than the
             # disk (another process may have updated a vector since). The repo's own protocol for
             # "show me the disk": drop the system and load it again; if another client in this
@@ -276,7 +287,7 @@ def spot_check(  # pylint: disable=too-many-arguments,too-many-locals
                     if fail_below is not None and score < fail_below:
                         raise AttestationError(
                             f"{name}: re-embedding with the claimed model does not reproduce the stored "
-                            f"vector of row {doc_id!r} (cosine {score:.4f} < {fail_below}); "
+                            f"vector of row {doc_id!r} (cosine {score:.6f} < {fail_below}); "
                             "the claimed model is not the model that made it"
                         )
                     scores.append(score)
@@ -534,7 +545,7 @@ def attest_collections(  # pylint: disable=too-many-arguments,too-many-locals
         if check.min_cosine < threshold:
             raise AttestationError(
                 f"{name}: re-embedding with {claimed!r} does not reproduce the stored vectors "
-                f"(minimum cosine {check.min_cosine:.4f} < {threshold}); "
+                f"(minimum cosine {check.min_cosine:.6f} < {threshold}); "
                 "the claimed model is not the model that made them"
             )
         fingerprints[name] = check.fingerprint

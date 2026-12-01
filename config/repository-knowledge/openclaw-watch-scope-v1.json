@@ -4272,6 +4272,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/plans/FOLLOWUPS-chroma-embed-identity.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/plans/INVARIANTS-watch-incremental-index.md",
       "class": "include",
       "reason": "combined-system maintenance file"
@@ -6887,6 +6892,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "tests/test_chroma_embed_hardening.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "tests/test_chroma_embed_identity.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -8593,7 +8603,7 @@
     },
     {
       "path": "chroma_store.py",
-      "sha256": "a9aec9e0c944dcdc61795453230378674d671562319d2625f639760429e03525",
+      "sha256": "baece48f9cac18f0d3ffa48be58859d87c092bd8fc2719197a525c76592c217d",
       "content_class": "python",
       "parser_mode": "python_ast_spans",
       "adapter_contract_version": "repository_knowledge_v1",

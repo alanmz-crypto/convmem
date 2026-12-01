@@ -293,7 +293,7 @@ def _judge_attestation(
     if attestation.sample_size and attestation.population:
         measured = ""
         if attestation.min_cosine is not None and attestation.threshold is not None:
-            measured = f", min cosine {attestation.min_cosine:.4f}, threshold {attestation.threshold}"
+            measured = f", min cosine {attestation.min_cosine:.6f}, threshold {attestation.threshold}"
         coverage = (
             f" (restore copy at attestation time: sampled {attestation.sample_size} of "
             f"{attestation.population} rows{measured})"
