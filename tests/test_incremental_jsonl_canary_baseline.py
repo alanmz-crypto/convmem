@@ -34,7 +34,11 @@ BASELINE_HASHES = {
 # 6850a28ceb793d3820fe3df9f455d6b7dd08f5871072852cca5e68cc93b4ef1b ->
 # 2677344f034fa412899a13aad36bd71275ae7885da280c59e4615daeccb1edce
 # Refreshed for issue #286 forward processed-publication source fence (2026-10-21).
-    "ingest.py": "5d1d7dfac184c617c3d8de09cab3226fa311455c321adbf7c33c10526de9c92e",
+    # Refreshed so the summary vector keeps the embedding model's tag through ingest
+    # (one line: list(summary_embedding) -> summary_embedding); output values are unchanged.
+    # 5d1d7dfac184c617c3d8de09cab3226fa311455c321adbf7c33c10526de9c92e ->
+    # 38c09d01e6a0d2e699c6280661aeb1e6d384d79fba4504a6e675a78aa5d67a4e
+    "ingest.py": "38c09d01e6a0d2e699c6280661aeb1e6d384d79fba4504a6e675a78aa5d67a4e",
     # Baseline refreshed for failed-bootstrap supersession/recovery authority
     # and lifetime attempt accounting; the canary remains unreachable from the
     # CLI and watcher.

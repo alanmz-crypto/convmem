@@ -50,22 +50,8 @@ code change, and it writes beside the live store, so it needs the owner's go eac
 
 ## B. Code follow-ups
 
-Ordered by value for the effort. "Needs" says what blocks starting.
-
-### B1. The summary vector loses its model tag in `ingest.py`
-
-- **Where.** `ingest.py:1130`, `summary_embedding=list(summary_embedding)`.
-- **What.** `list()` copies the vector and drops the model tag that the embedding provider attached.
-  An untagged vector is never judged by the first-write check, so a summary vector from the wrong
-  model could be the first write into an empty summaries collection.
-- **Why not done.** `ingest.py`'s sha256 is pinned by the incremental canary baseline
-  (`tests/test_incremental_jsonl_canary_baseline.py`, also recorded in
-  `config/repository-knowledge/openclaw-watch-scope-v1.json`); changing the file needs a reviewed
-  re-pin of those hashes, not a silent update.
-- **Needs.** The owner's go for the re-pin.
-- **Done when.** `tests/test_chroma_store_embed_identity.py::test_the_summary_vector_keeps_its_model_tag_through_ingest`
-  passes (it is a strict xfail: remove the marker in the same change), and the baseline tests are
-  green with the re-pinned hashes.
+Ordered by value for the effort. "Needs" says what blocks starting. Numbers are not reused: B1 (the
+summary vector's model tag in `ingest.py`) landed and was removed, so the list starts at B2.
 
 ### B2. Two read paths create unmarked collections
 
@@ -169,7 +155,7 @@ Local checks miss two things CI catches; run both.
 
 1. Targeted tests (Python 3.11, chromadb 1.5.9):
    `python -m pytest tests/test_chroma_embed*.py tests/test_chroma_store_embed_identity.py tests/test_chroma_readonly*.py tests/test_chroma_restore_drill*.py`
-   gives 393 passed and 1 xfailed (the B1 marker) at the time of writing.
+   gives 394 passed at the time of writing.
 2. The write-guard suite only works under CI's launcher; plain pytest fails 16 of its tests even on
    `main`: `python -I -S -B tests/_safe_harbor_t3_worker.py run-guard` (24 passed).
 3. `R0801` duplicate-code is computed over the whole repository, so a per-file lint cannot see it:
