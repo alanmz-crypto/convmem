@@ -9198,7 +9198,7 @@
     },
     {
       "path": "ingest.py",
-      "sha256": "5d1d7dfac184c617c3d8de09cab3226fa311455c321adbf7c33c10526de9c92e",
+      "sha256": "38c09d01e6a0d2e699c6280661aeb1e6d384d79fba4504a6e675a78aa5d67a4e",
       "content_class": "python",
       "parser_mode": "python_ast_spans",
       "adapter_contract_version": "repository_knowledge_v1",
