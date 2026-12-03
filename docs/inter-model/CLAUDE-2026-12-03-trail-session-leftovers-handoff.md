@@ -48,6 +48,15 @@ How this was checked on 2026-12-03: `gh pr list` and `gh api` against `main`, `g
 5. **Untracked files in the shared checkout** (not committed here; they belong to other sessions): `CLAUDE-2026-11-24-rc-front-door-kiro-test-handoff.md`, `CLAUDE-2026-11-24-trail-auto-launch-kiro-review-handoff.md`, `CLAUDE-2026-11-25-trail-auto-launch-status.md`, `CLAUDE-2026-11-25-trail-flag-form-small-reviews-pack.md`, `CLAUDE-2026-11-25-trail-work-small-reviews-pack.md`, `CLAUDE-2026-11-26-flag-form-kiro-review-handoff.md`, `CRUSH-2026-11-26-issues-backlog-readonly-triage-handoff.md`. `CLAUDE-2026-11-23-trail-code-initiation-handoff.md` (committed on this branch) points at the auto-launch status file, which is among them.
 6. **After this branch merges,** the shared checkout's untracked copies of the three handoffs committed here (initiation, review, chroma embed-identity) will make `git pull`/merge there refuse ("untracked working tree files would be overwritten"). Delete those three untracked copies first.
 
+## Filed as issue files (same branch, 2026-12-03)
+
+Items 1 to 5 are also filed as issue files so they are not lost; track them there:
+- Item 1: `Issues/incremental-commit-holds-global-write-lock.md` (copied from the shared checkout, with an addendum).
+- Item 2: `Issues/launcher-sessions-cannot-use-git-over-ssh.md`.
+- Item 3: `Issues/raw-selftest-monthly-timer-missing.md`. Ryan: do not lose the timer; it may have been mid-replacement.
+- Item 4: `Issues/trail-vs-plain-grep-unmeasured-for-claude-and-codex.md`.
+- Item 5: `Issues/issues-and-handoffs-exist-only-as-untracked-files.md`.
+
 ## Done condition
 
 - [ ] Ryan has decided on items 1 and 3.
