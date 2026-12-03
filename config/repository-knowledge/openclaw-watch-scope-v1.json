@@ -222,6 +222,31 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "Issues/incremental-commit-holds-global-write-lock.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/issues-and-handoffs-exist-only-as-untracked-files.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/launcher-sessions-cannot-use-git-over-ssh.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/raw-selftest-monthly-timer-missing.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/trail-vs-plain-grep-unmeasured-for-claude-and-codex.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "LICENSE",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -1992,7 +2017,27 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/inter-model/CLAUDE-2026-11-23-trail-code-initiation-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-11-23-trail-handoff-codex-adversarial-review-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/inter-model/CLAUDE-2026-11-24-chroma-embed-identity-codex-adversarial-review-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-11-24-chroma-embed-identity-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-12-03-trail-session-leftovers-handoff.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },

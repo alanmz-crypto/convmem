@@ -1,6 +1,6 @@
 # Latest cross-model handoff (single pointer)
 
-**Updated:** 2026-10-24
+**Updated:** 2026-12-03
 
 This file is intentionally short. It routes a new session to current state; it
 is not a status log, decision ledger, or archive. For live corpus and service
@@ -8,6 +8,21 @@ state, run `convmem brief --stdout-only`. For project and arc state, use the
 cross-arc snapshot and the linked arc brief below.
 
 ## Current routing
+
+- **Trail-Code session loose ends: open, not urgent (2026-12-03, ad-hoc, Claude):**
+  The chroma embed-identity work that session briefed is merged (#422 to #425).
+  Still open, and filed as issue files on `docs/2026-12-03-trail-session-leftovers`:
+  the monthly `raw-selftest.timer` is gone (Ryan does not want it lost; it may
+  have been mid-replacement, see the
+  [timer issue](../../Issues/raw-selftest-monthly-timer-missing.md)); git over
+  ssh fails inside launcher sessions; Trail has not been measured against plain
+  grep for Claude or Codex; `incremental-commit-holds-global-write-lock` is not
+  started (check the Arc Codex reservation of `incremental_jsonl.py` first); and
+  29 issue files plus several handoffs exist only as untracked files in the
+  shared checkout. **Next lane: Ryan** to merge the PR and decide the timer.
+  Start with the [leftovers note](CLAUDE-2026-12-03-trail-session-leftovers-handoff.md).
+  The older bullets below were not re-checked in this edit. No code, config or
+  service change is authorized by this pointer.
 
 - **[Arc Codex #286] Priority #1: acknowledgment PR #416 is open for Ryan's G3 decision
   (2026-10-24, Codex):** The sole takeover branch is
@@ -308,6 +323,7 @@ its existing archive/reference location. Use
 | V4k | A Recovery Authority verification item blocked on CG-2 reference-v2 closure. |
 | Ryan-locked | A state that may be reviewed or prepared but cannot advance without Ryan’s explicit grant. |
 
+<!-- ref: ./CLAUDE-2026-12-03-trail-session-leftovers-handoff.md — Trail-session loose ends and the issues filed for them -->
 <!-- ref: ../plans/STATUS-codex-jsonl-production-integration.md — current Arc Codex state and deployment gates -->
 <!-- ref: ./CODEX-2026-10-22-doctor-ack-next-model-handoff.md — fresh-model priority-#1 pickup -->
 <!-- ref: ./KIRO-2026-10-22-doctor-fault-ack-design-review-handoff.md — priority-#1 Claude design and implementation review pickup -->
