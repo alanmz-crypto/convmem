@@ -147,7 +147,7 @@ Final message, in this order:
 - **Ask Ryan first:** the Phase 2 design (before code); any edit to `doctor.py`, `chroma_readonly.py` or `eval_corpus/`; writing a migration or attestation script; anything that opens the live Chroma directory with a writing client; any PR, merge or push of `main`.
 - **Do not:** touch the shared checkout `~/Projects/convmem` or its other-agent changes; use the convmem `ask` tool; write to, restart or promote the live store, the watcher service or the runtime checkout; force-push; `git add -A`; edit `LATEST.md` or `STATUS.md`; read or print credential files.
 
-**Secrets.** `~/.claude.json`, `~/.codex/config.toml`, `~/.kiro/settings/mcp.json` and `~/.claude/settings.json` hold plaintext API keys. Never read or print them. This task does not need them.
+**Secrets.** The client config files in your home directory (Claude, Codex and Kiro each keep one) hold credentials. Never read or print them. This task does not need them.
 
 ---
 
