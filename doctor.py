@@ -386,34 +386,49 @@ def _check_personal_projects_backup(
     That profile (scripts/restic-personal-projects.py, deployed to
     ~/.local/libexec) refuses whole runs on review gates and records only a
     FAIL in last-run.json, so without this check it can go unnoticed for
-    weeks. Advisory only: it never fails doctor.
+    days. Advisory only: it never fails doctor, and never raises.
     """
-    from datetime import timezone
-
     name = "personal_projects_backup"
+    try:
+        return _personal_projects_backup_status(name, state_dir, now)
+    except Exception as exc:  # noqa: BLE001  # pylint: disable=broad-exception-caught
+        return DoctorCheck(name, True, f"backup state unreadable: {exc}", status="warn")
+
+
+def _personal_projects_backup_status(
+    name: str, state_dir: Path | None, now: datetime | None
+) -> DoctorCheck:
     state = (state_dir or Path(
         os.environ.get("CONVMEM_PERSONAL_BACKUP_STATE", str(_PERSONAL_BACKUP_STATE))
     )).expanduser()
     if not state.is_dir():
         return DoctorCheck(name, True, f"{state} absent — profile not installed", status="skip")
+    from datetime import timezone
+
     current = now or datetime.now(timezone.utc)
     last_run = _read_state_json(state / "last-run.json")
-    success = _read_state_json(state / "last-success.json")
-    if success is None and last_run and last_run.get("result") == "TWO_COPY_VERIFIED":
-        success = last_run
-    if success is None:
-        # Older deployments only keep the full-read marker across failures.
-        success = _read_state_json(state / "full-restore-verified.json")
-    success_age = _age_hours(success, current)
+    # Newest of every record that proves a two-copy verified run. Older
+    # deployments keep only the monthly full-read marker across failures.
+    candidates = [
+        _read_state_json(state / "last-success.json"),
+        last_run if last_run and last_run.get("result") == "TWO_COPY_VERIFIED" else None,
+        _read_state_json(state / "full-restore-verified.json"),
+    ]
+    ages = [age for age in (_age_hours(c, current) for c in candidates) if age is not None]
+    success_age = min(ages) if ages else None
     run_age = _age_hours(last_run, current)
     run_result = (last_run or {}).get("result", "none")
     problems = []
     if success_age is None:
         problems.append("no two-copy verified run on record")
+    elif success_age < -1:
+        problems.append("newest verified run is dated in the future (clock or report error)")
     elif success_age > _PERSONAL_BACKUP_SUCCESS_MAX_AGE_HOURS:
         problems.append(f"last two-copy verified run {_format_age(success_age)} ago")
     if run_age is None:
         problems.append("no run report")
+    elif run_age < -1:
+        problems.append("latest run report is dated in the future (clock or report error)")
     elif run_age > _PERSONAL_BACKUP_RUN_MAX_AGE_HOURS:
         problems.append(f"no run for {_format_age(run_age)} (timer stopped?)")
     if problems:
@@ -421,9 +436,9 @@ def _check_personal_projects_backup(
         tail = f"; latest run {run_result}" + (f": {error}" if error else "")
         remedy = "; see journalctl --user -u restic-personal-projects.service"
         return DoctorCheck(name, True, "; ".join(problems) + tail + remedy, status="warn")
-    detail = f"two-copy verified {_format_age(success_age)} ago"
+    detail = f"two-copy verified {_format_age(max(success_age, 0))} ago"
     if run_result != "TWO_COPY_VERIFIED":
-        detail += f"; latest run {run_result} {_format_age(run_age)} ago"
+        detail += f"; latest run {run_result} {_format_age(max(run_age, 0))} ago"
     return DoctorCheck(name, True, detail)
 
 
