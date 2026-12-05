@@ -137,4 +137,22 @@ def test_live_reviewed_adjacent_set_is_exact():
         "ryan-index-preview-backups"}
 
 
+def test_success_marker_survives_a_later_failed_run(tmp_path):
+    state = tmp_path / "state"
+    with mock.patch.object(profile, "STATE", state), \
+            mock.patch.object(profile, "SUCCESS_MARKER", state / "last-success.json"):
+        profile.save_report({"result": "TWO_COPY_VERIFIED",
+                             "timestamp_utc": "2026-12-05T09:59:22+00:00",
+                             "local_snapshot": "a" * 64,
+                             "external_snapshot": "b" * 64})
+        profile.save_report({"result": "FAIL", "error": "blocked",
+                             "timestamp_utc": "2026-12-05T15:45:00+00:00"})
+    last = json.loads((state / "last-run.json").read_text())
+    success = json.loads((state / "last-success.json").read_text())
+    assert last["result"] == "FAIL"
+    assert success == {"timestamp_utc": "2026-12-05T09:59:22+00:00",
+                       "local_snapshot": "a" * 64,
+                       "external_snapshot": "b" * 64}
+
+
 # ref: ../scripts/restic-personal-projects.py — source, lineage, and result boundaries

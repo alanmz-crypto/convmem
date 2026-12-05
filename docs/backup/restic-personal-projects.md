@@ -35,6 +35,7 @@ blocks preflight until reviewed.
 | Local password | `/home/lauer/.config/restic-projects/restic.password` |
 | Offline password copy | `/run/media/lauer/BIT-Brg-larch-7t/restic-projects-secrets/restic.password` |
 | Run report and lock | `/home/lauer/.local/state/restic-projects` |
+| Newest verified run | `/home/lauer/.local/state/restic-projects/last-success.json` (kept across failed runs; read by `convmem doctor`) |
 
 The removable repository and offline password copy use different ext4 drives.
 The wrapper verifies their filesystem UUIDs before writing. It pins

@@ -38,6 +38,9 @@ PRIVATE = HOME / ".config/restic-projects"
 PASSWORD = PRIVATE / "restic.password"
 STATE = HOME / ".local/state/restic-projects"
 FULL_MARKER = STATE / "full-restore-verified.json"
+# Kept across failed runs, so a monitor can tell how old the newest
+# two-copy verified snapshot is even after last-run.json records a FAIL.
+SUCCESS_MARKER = STATE / "last-success.json"
 TAG = "personal-projects-v1"
 
 SOURCES = tuple(HOME / name for name in (
@@ -563,17 +566,26 @@ def report(result: dict) -> None:
     print(json.dumps(result, sort_keys=True), flush=True)
 
 
-def save_report(result: dict) -> None:
-    result.setdefault("timestamp_utc", datetime.now(timezone.utc).isoformat())
-    private_directory(STATE)
+def _write_state_json(target: Path, payload: dict) -> None:
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=STATE,
                                      prefix="report-", delete=False) as handle:
         path = Path(handle.name)
-        json.dump(result, handle, sort_keys=True)
+        json.dump(payload, handle, sort_keys=True)
         handle.write("\n")
         handle.flush()
         os.fsync(handle.fileno())
-    os.replace(path, STATE / "last-run.json")
+    os.replace(path, target)
+
+
+def save_report(result: dict) -> None:
+    result.setdefault("timestamp_utc", datetime.now(timezone.utc).isoformat())
+    private_directory(STATE)
+    _write_state_json(STATE / "last-run.json", result)
+    if result.get("result") == "TWO_COPY_VERIFIED":
+        _write_state_json(SUCCESS_MARKER, {
+            "timestamp_utc": result["timestamp_utc"],
+            "local_snapshot": result.get("local_snapshot"),
+            "external_snapshot": result.get("external_snapshot")})
     fd = os.open(STATE, os.O_RDONLY | os.O_DIRECTORY)
     try:
         os.fsync(fd)
