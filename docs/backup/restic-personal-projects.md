@@ -56,6 +56,15 @@ the snapshot. This does not prove that a process without an open descriptor
 cannot start writing during capture; live activation requires acceptance of
 that residual race or an application-specific export design.
 
+One writer class is reported instead of refused: a process named `crush`
+writing only inside `<root>/.crush/` (an open Crush session's `crush.db`,
+`-wal`, `-shm` and `logs/crush.log`). Refusing it made every run fail while
+a Crush session was open in a project (all 7 runs on 2026-10-21/22). An idle
+session leaves those files unchanged, so the snapshot is exact; a session
+that writes during capture changes the after-inventory and fails the run as
+"A source changed during capture". The run report lists such descriptors
+under `tolerated_session_writers`. Any other writer still refuses the run.
+
 Preflight checks the thirteen canonical roots, adjacent-directory drift,
 repository/password overlap, Restic pin, and symlink targets. Of 1,437 links
 observed on 2026-10-21, seventeen point outside the manifest: sixteen

@@ -76,6 +76,15 @@ WRITER_SERVICES = (
 )
 
 
+# An interactive Crush TUI keeps its own session store (<root>/.crush/crush.db,
+# -wal, -shm, logs/crush.log) open for writing for the whole session, and Ryan
+# often has one open in a project root. These descriptors are reported, not
+# refused: the before/after inventory in backup() hashes every file, so a
+# session that actually writes during capture still fails the run as
+# "A source changed during capture". Any other writer still refuses the run.
+TOLERATED_SESSION_WRITERS = {"crush": ".crush"}
+
+
 class GateError(RuntimeError):
     pass
 
@@ -390,8 +399,19 @@ def source_inventory(*, deadline: float | None = None) -> tuple[dict, list[Path]
     return entries, samples
 
 
-def writable_open_files() -> list[str]:
-    """Find currently open writable descriptors into a requested root."""
+def tolerated_session_writer(comm: str, target: Path) -> bool:
+    """True for a session tool writing only inside its own store in a root."""
+    store = TOLERATED_SESSION_WRITERS.get(comm)
+    return store is not None and any(
+        inside(target, root / store) for root in SOURCES)
+
+
+def writable_open_files(tolerated: list[str] | None = None) -> list[str]:
+    """Find currently open writable descriptors into a requested root.
+
+    Descriptors that tolerated_session_writer() accepts are appended to
+    ``tolerated`` (when given) instead of the returned blocking list.
+    """
     found = []
     for proc in Path("/proc").iterdir():
         if not proc.name.isdigit():
@@ -399,6 +419,7 @@ def writable_open_files() -> list[str]:
         try:
             if proc.stat().st_uid != os.getuid():
                 continue
+            comm = (proc / "comm").read_text().strip()
             for fd in (proc / "fd").iterdir():
                 try:
                     target = Path(os.readlink(fd))
@@ -408,7 +429,12 @@ def writable_open_files() -> list[str]:
                                  (proc / "fdinfo" / fd.name).read_text().splitlines()
                                  if line.startswith("flags:"))
                     if int(flags, 8) & os.O_ACCMODE:
-                        found.append(f"pid={proc.name} path={target}")
+                        entry = f"pid={proc.name} path={target}"
+                        if tolerated_session_writer(comm, target):
+                            if tolerated is not None:
+                                tolerated.append(entry)
+                        else:
+                            found.append(entry)
                 except FileNotFoundError:
                     continue
         except (FileNotFoundError, PermissionError):
@@ -519,11 +545,12 @@ def backup(*, quiesce: bool, full_read: bool) -> dict:
     before = None
     samples = None
     stopped: list[str] = []
+    tolerated_writers: list[str] = []
     capture_error = None
     try:
         stopped = quiesce_services()
         deadline = time.monotonic() + 1800
-        open_files = writable_open_files()
+        open_files = writable_open_files(tolerated_writers)
         if open_files:
             raise GateError("Unknown writable open files: " + "; ".join(open_files))
         before, samples = source_inventory(deadline=deadline)
@@ -548,13 +575,15 @@ def backup(*, quiesce: bool, full_read: bool) -> dict:
             capture_error = GateError(f"Service restart failed: {exc}; capture={capture_error}")
     if capture_error:
         return {"result": "FAIL", "local_snapshot": local_sid,
-                "external_copy": "not attempted", "error": str(capture_error)}
+                "external_copy": "not attempted", "error": str(capture_error),
+                "tolerated_session_writers": tolerated_writers[:30]}
     assert local_sid and before is not None and samples is not None
     try:
         copied = copy_and_verify(local_sid, full_read=full_read)
         drill = restore_drill(copied["external_snapshot"], samples, before,
                               full=full_read)
         return {"result": "TWO_COPY_VERIFIED", "entries": len(before),
+                "tolerated_session_writers": tolerated_writers[:30],
                 **copied, **drill}
     except Exception as exc:
         return {"result": "LOCAL_ONLY", "local_snapshot": local_sid,
