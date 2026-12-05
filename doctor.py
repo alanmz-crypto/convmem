@@ -347,6 +347,86 @@ def _check_restic_external() -> DoctorCheck:
     return DoctorCheck(name, ok, detail, status=status)
 
 
+_PERSONAL_BACKUP_STATE = Path("~/.local/state/restic-projects")
+_PERSONAL_BACKUP_SUCCESS_MAX_AGE_HOURS = 24
+_PERSONAL_BACKUP_RUN_MAX_AGE_HOURS = 13  # timer fires every 6 h
+
+
+def _read_state_json(path: Path) -> dict | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _age_hours(record: dict | None, now: datetime) -> float | None:
+    from datetime import timezone
+
+    if not record:
+        return None
+    try:
+        stamp = datetime.fromisoformat(str(record["timestamp_utc"]))
+    except (KeyError, ValueError):
+        return None
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    return (now - stamp).total_seconds() / 3600
+
+
+def _format_age(hours: float) -> str:
+    return f"{hours / 24:.1f}d" if hours >= 48 else f"{hours:.0f}h"
+
+
+def _check_personal_projects_backup(
+    *, state_dir: Path | None = None, now: datetime | None = None
+) -> DoctorCheck:
+    """Warn when the separate personal-projects Restic profile stops verifying.
+
+    That profile (scripts/restic-personal-projects.py, deployed to
+    ~/.local/libexec) refuses whole runs on review gates and records only a
+    FAIL in last-run.json, so without this check it can go unnoticed for
+    weeks. Advisory only: it never fails doctor.
+    """
+    from datetime import timezone
+
+    name = "personal_projects_backup"
+    state = (state_dir or Path(
+        os.environ.get("CONVMEM_PERSONAL_BACKUP_STATE", str(_PERSONAL_BACKUP_STATE))
+    )).expanduser()
+    if not state.is_dir():
+        return DoctorCheck(name, True, f"{state} absent — profile not installed", status="skip")
+    current = now or datetime.now(timezone.utc)
+    last_run = _read_state_json(state / "last-run.json")
+    success = _read_state_json(state / "last-success.json")
+    if success is None and last_run and last_run.get("result") == "TWO_COPY_VERIFIED":
+        success = last_run
+    if success is None:
+        # Older deployments only keep the full-read marker across failures.
+        success = _read_state_json(state / "full-restore-verified.json")
+    success_age = _age_hours(success, current)
+    run_age = _age_hours(last_run, current)
+    run_result = (last_run or {}).get("result", "none")
+    problems = []
+    if success_age is None:
+        problems.append("no two-copy verified run on record")
+    elif success_age > _PERSONAL_BACKUP_SUCCESS_MAX_AGE_HOURS:
+        problems.append(f"last two-copy verified run {_format_age(success_age)} ago")
+    if run_age is None:
+        problems.append("no run report")
+    elif run_age > _PERSONAL_BACKUP_RUN_MAX_AGE_HOURS:
+        problems.append(f"no run for {_format_age(run_age)} (timer stopped?)")
+    if problems:
+        error = str((last_run or {}).get("error", ""))[:160]
+        tail = f"; latest run {run_result}" + (f": {error}" if error else "")
+        remedy = "; see journalctl --user -u restic-personal-projects.service"
+        return DoctorCheck(name, True, "; ".join(problems) + tail + remedy, status="warn")
+    detail = f"two-copy verified {_format_age(success_age)} ago"
+    if run_result != "TWO_COPY_VERIFIED":
+        detail += f"; latest run {run_result} {_format_age(run_age)} ago"
+    return DoctorCheck(name, True, detail)
+
+
 def _check_restic_password_backup() -> DoctorCheck:
     """Offline copy of the Restic password (RESTIC_PASSWORD_BACKUP_FILE).
 
@@ -1771,6 +1851,7 @@ def run_doctor(
         _check_restic(),
         _check_restic_external(),
         _check_restic_password_backup(),
+        _check_personal_projects_backup(),
         _check_synthesis_gate(),
         _check_index_gate(),
         _check_native_crash_gate(),
