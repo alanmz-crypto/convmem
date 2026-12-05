@@ -62,11 +62,17 @@ SOURCES = tuple(HOME / name for name in (
 # Reviewed on 2026-10-21: butsaba-google-backup and butsaba-drive-tools belong
 # to the separate Google integration backup profile, not the thirteen
 # requested project-data roots.
-# Reviewed on 2026-12-05: ryan-index-preview-backups holds a hand-made 7.5 MB
-# undo archive (2026-11-26) of state inside the ryan-index-preview root, which
-# this profile already captures. It is a derived copy, not a fourteenth root.
+# Reviewed on 2026-12-05: ryan-index-preview-backups holds one hand-made 7.5 MB
+# undo archive of the ryan-index-preview root's state just before a refresh on
+# 2026-11-26 21:41 local. That pre-refresh state is already in snapshot
+# 33e6131e (2026-11-26 18:47 local, copied to the removable repository), which
+# stays as long as this profile has no forget/prune. Only the reviewed child is
+# waived: anything else placed in that directory blocks preflight again.
 REVIEWED_ADJACENT = {"butsaba-google-backup", "butsaba-drive-tools",
                      "ryan-index-preview-backups"}
+REVIEWED_ADJACENT_CONTENTS = {
+    "ryan-index-preview-backups": {"2026-11-26_pre-refresh"},
+}
 WRITER_SERVICES = (
     "butsabad-email-ops.timer",
     "butsabad-email-ops.service",
@@ -186,7 +192,12 @@ def unreviewed_adjacent() -> list[str]:
                 if p.is_dir() and (p.name.startswith("butsaba") or
                                    p.name.startswith("ryan"))}
     known = {p.name for p in SOURCES if p.parent == SHARE} | REVIEWED_ADJACENT
-    return sorted(adjacent - known)
+    unreviewed = adjacent - known
+    for name, reviewed in REVIEWED_ADJACENT_CONTENTS.items():
+        directory = SHARE / name
+        if directory.is_dir() and {p.name for p in directory.iterdir()} - reviewed:
+            unreviewed.add(name)
+    return sorted(unreviewed)
 
 
 def preflight(*, require_local: bool = False,
