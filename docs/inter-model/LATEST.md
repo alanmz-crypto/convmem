@@ -1,6 +1,6 @@
 # Latest cross-model handoff (single pointer)
 
-**Updated:** 2026-10-14
+**Updated:** 2026-12-03
 
 This file is intentionally short. It routes a new session to current state; it
 is not a status log, decision ledger, or archive. For live corpus and service
@@ -9,44 +9,69 @@ cross-arc snapshot and the linked arc brief below.
 
 ## Current routing
 
-- **cpu_tripwire fix live on runtime, PR #398 open (2026-10-17, Kiro):** `convmem doctor`
-  was exiting 1 on a benign Typora userspace crash because the CPU tripwire FAILed on any
-  unattributed native fault. Fix reclassifies the verdict (hardware → FAIL, userspace →
-  WARN); PR [#398](https://github.com/alanmz-crypto/convmem/pull/398) is open, MERGEABLE,
-  CI green except in-flight pytest, carries a **Ryan GATE** (narrows a safety tripwire).
-  **TEMPORARY:** `.worktrees/runtime-main` is switched to branch
-  `fix/2026-10-17-cpu-tripwire-advisory-userspace` (tip `c037163`) so doctor exits 0 now.
-  **After merge, self-heal:** `git -C ~/Projects/convmem/.worktrees/runtime-main checkout main && git -C ~/Projects/convmem/.worktrees/runtime-main pull --ff-only`.
-  See [handoff](KIRO-2026-10-17-cpu-tripwire-advisory-userspace-handoff.md). **Next lane: Ryan** (merge).
+- **Trail-Code session loose ends: open, not urgent (2026-12-03, ad-hoc, Claude):**
+  The chroma embed-identity work that session briefed is merged (#422 to #425).
+  Still open, and filed as issue files on `docs/2026-12-03-trail-session-leftovers`:
+  the monthly `raw-selftest.timer` is gone (Ryan does not want it lost; it may
+  have been mid-replacement, see the
+  [timer issue](../../Issues/raw-selftest-monthly-timer-missing.md)); git over
+  ssh fails inside launcher sessions; Trail has not been measured against plain
+  grep for Claude or Codex; `incremental-commit-holds-global-write-lock` is not
+  started (check the Arc Codex reservation of `incremental_jsonl.py` first); and
+  29 issue files plus several handoffs exist only as untracked files in the
+  shared checkout. **Next lane: Ryan** to merge the PR and decide the timer.
+  Start with the [leftovers note](CLAUDE-2026-12-03-trail-session-leftovers-handoff.md).
+  The older bullets below were not re-checked in this edit. No code, config or
+  service change is authorized by this pointer.
 
-- **cpu_tripwire — stop blocking agents on benign userspace crashes (2026-10-17):**
-  `convmem doctor` currently exits 1 (stalling every agent at session start)
-  whenever a desktop app faults during the boot, because the Poison Pill
-  tripwire FAILs on *any* unexplained native fault. Ryan has decided the CPU is
-  fixed, so this is now false-positive noise. **Design is ready, not yet
-  implemented** — Kiro authored an Option B handoff:
-  [`KIRO-2026-10-17-cpu-tripwire-advisory-userspace-handoff.md`](KIRO-2026-10-17-cpu-tripwire-advisory-userspace-handoff.md).
-  It keeps FAIL only for unambiguous hardware signals (machine-check events,
-  known-bad CPU back online, kernel-CPU-attributed faults) and demotes all
-  userspace faults — including the old `libhnsw.so` GPF signature — to a visible
-  WARN. **Resume state: `NOT_STARTED`. Next lane: Cursor** implements on
-  `fix/2026-10-17-cpu-tripwire-advisory-userspace`, then Ryan reviews/merges.
-  Ad-hoc (no arc). Stopgap until merged: a reboot clears the current FAIL.
+- **[Arc Codex #286] Priority #1: acknowledgment PR #416 is open for Ryan's G3 decision
+  (2026-10-24, Codex):** The sole takeover branch is
+  `feat/2026-10-22-doctor-fault-ack-takeover`. **The immutable content review
+  target is `1a7676b75bb287d9ca1fc0eb53c7176e06c7b922`**. Claude's R4
+  recheck and the replacement safety reviewer PASSed the preceding `1a825d0`
+  revision. A first Opus implementation review at that SHA was limited to
+  static reading by CLI permissions; its two retry/durability observations
+  were reproduced and corrected at the new target. A fresh shell-capable
+  Opus session independently PASSed the full implementation at the exact
+  SHA, and the separate safety reviewer PASSed the corrective delta. **Next
+  lane:** Ryan reviews [PR #416](https://github.com/alanmz-crypto/convmem/pull/416)
+  for G3 merge; G4–G6 remain his gates. The [review packet](KIRO-2026-10-22-doctor-fault-ack-design-review-handoff.md)
+  records the evidence and review boundary. The retired
+  `cpu-tripwire-fault-ack` branch remains preserved.
+  The old Timeshift event's live acknowledgment is moot after reboot. The
+  required 2026-10-24 protocol doctor exited 0 with zero native faults this
+  boot; formal acceptance is still Ryan's decision.
+  The PR is open; no merge, promotion, watcher restart or live acknowledgment followed.
+  Stage 1/Stage 2 outcomes and residual burn remain **Ryan to confirm**.
+  See the current [Arc Codex brief](../plans/STATUS-codex-jsonl-production-integration.md).
+
+- **CPU-tripwire policy merged and deployed (2026-10-22 snapshot, Codex):**
+  Ryan merged the userspace-advisory correction through PR #398 as `633f1d1`
+  on 2026-10-17. It is included in runtime `1a68675` on `main`; no temporary
+  branch switch, pull, or repeat deployment is needed. Unattributed userspace
+  faults are WARN; CPU-attributed faults outside the configured known-bad set,
+  machine checks, and known-bad CPUs returning online remain FAIL. The current
+  Timeshift failure follows that retained policy; CPU damage is not established
+  by the classification. Ryan confirmed he unplugged the external USB drives
+  for testing. That explains the backup-volume disconnect four seconds before
+  Timeshift's I/O errors and crash; the exact software failure remains unproven.
+  Backup review found the failed `13:00:00` snapshot absent and replacement
+  `13:03:52` saved successfully at `13:07:24 CDT`, with hourly/daily metadata.
+  Stale-mount cleanup is complete: Ryan's root active-user check showed only
+  the kernel mount entry, then his normal unmount succeeded. Codex verified
+  `/run/timeshift/835726/backup` absent at `14:48:28 CDT`; the reconnected
+  backup volume remains mounted read-write and the watcher remains active.
+  Retention still records its previous failed run; no retry/reset occurred.
+  **Next lane: Ryan** for any separate retention-maintenance decision and
+  doctor-acceptance disposition;
+  see the current [Arc Codex brief](../plans/STATUS-codex-jsonl-production-integration.md#5-your-role).
+  Kiro's [dated design handoff](KIRO-2026-10-17-cpu-tripwire-advisory-userspace-handoff.md)
+  is historical context, not current runtime instructions. Ad-hoc host work;
+  no tripwire-policy or hardware change is authorized by this pointer.
 
 - **Arc Safe Harbor — V6 accepted; delivery decision next (2026-10-14):**
   Kiro's independent PASS and Ryan's acceptance are pinned in the [V6 acceptance record](../plans/VERIFY-safe-harbor.md#v6-independent-kiro-review-and-owner-acceptance).
   **Next lane: Ryan**, for a separate draft-PR/normal-hosted-CI decision. [STATUS](../plans/STATUS-safe-harbor.md) holds current gates; no T5 outage exception, PR, hosted CI, merge or live grant is implied.
-
-- **Arc Codex / issue #286 — Codex rollout admission merged, default off;
-  Stage 1 grant next (2026-10-11):** PR #388 lets new Codex rollouts use the
-  guarded incremental route instead of re-indexing the whole file on every
-  append, which is the paid "Codex burn". Copilot and Kiro both PASSed exact
-  tip `78b9295`. Production burn is unchanged until Ryan grants Stage 1 (see
-  the [Stage 1 packet](CLAUDE-2026-10-11-issue-286-codex-stage1-packet.md))
-  and later Stage 2. Stage 2 also needs the residual-burn decision, the #308
-  fix and the 4G drop-in reconciliation. The Kiro bootstrap is a separate
-  track. No live config, runtime or watcher action is authorized. See the
-  [Arc Codex status brief](../plans/STATUS-codex-jsonl-production-integration.md).
 
 - **Trapdoor Hunt / issue #268 — §9.7 harness safety corrective (2026-10-09):**
   Copilot FAILed the prior unmerged measurement tip `2d3ba40` because its
@@ -159,7 +184,6 @@ cross-arc snapshot and the linked arc brief below.
   and [`VERIFY-openclaw-watch-coverage.md`](../plans/VERIFY-openclaw-watch-coverage.md).
 - **Claude Gate 1 smoke retirement — MERGED / CLOSED:** issue [#317](https://github.com/alanmz-crypto/convmem/issues/317) found six blockers confined to the optional smoke harness. PR [#330](https://github.com/alanmz-crypto/convmem/pull/330) removed that harness and squash-merged as `e2148b2`; Kiro's post-update carry-forward review passed the updated branch tip and merged commit. The supported on-demand Claude adapter remains unchanged, and issue #317 is closed. Any future real-source containment smoke requires a new design and Ryan grant.
 - **Claude Watch Parity — CLOSED (`NO_GATE2_ROUTE`):** Gate 1 on-demand Claude indexing remains supported. Ryan closed the automatic Gate 2 route after three Security Review FAIL tips (`10322a6`: six findings; `52bdc02`: ten; `95ef122`: three). Kiro is stood down. No live canary, production route, watcher/source/service change, or activation occurred. Experimental plans and tips are preserved under `milestone/claude-watch-parity-*` tags. Issue #317 retired the optional Gate 1 smoke harness after its own Security Review FAIL; any future real-source containment smoke requires a new design and Ryan grant. See [`STATUS-claude-watch-parity.md`](../plans/STATUS-claude-watch-parity.md); do not resume Gate 2 from its tagged branches.
-- **Trapdoor Hunt / issue #286 — S0–S3 main integration (RECHECKED / UNMERGED):** reviewed implementation `506afc1…` on `feat/2026-09-17-issue-286-incremental-index` remains unchanged. Integration onto `origin/main` (`18f63db…`) was performed and pushed on `feat/2026-09-17-issue-286-main-integration`, tip `19d34a5…`. Prior exact tip `e99856e…` received Kiro PASS (S0–S3 contract) and Copilot FAIL (documentation acceptance); Copilot and Kiro rechecked documentation at `19d34a5…` and passed, with Codex whitespace check exit 0. **Next:** Ryan's separate PR decision for that branch. Resume from [`CURSOR-2026-09-17-issue-286-main-integration-handoff.md`](CURSOR-2026-09-17-issue-286-main-integration-handoff.md). No S4, S5, production indexing, watcher/config change, merge, or #268 OOM-closure claim is authorized.
 - **Trapdoor Hunt / issue #268 — exposure-probe MERGED; NEXT GATE = §9.7
   post-merge measurement (BLOCKED_ON_RYAN):** PR **#305** squash-merged as
   `ef4a7dd…` on 2026-09-17 (Copilot audit + Kiro review + Claude advisory PASS on
@@ -298,3 +322,9 @@ its existing archive/reference location. Use
 | T4 | The next Recovery Authority execution stage; it is not currently authorized. |
 | V4k | A Recovery Authority verification item blocked on CG-2 reference-v2 closure. |
 | Ryan-locked | A state that may be reviewed or prepared but cannot advance without Ryan’s explicit grant. |
+
+<!-- ref: ./CLAUDE-2026-12-03-trail-session-leftovers-handoff.md — Trail-session loose ends and the issues filed for them -->
+<!-- ref: ../plans/STATUS-codex-jsonl-production-integration.md — current Arc Codex state and deployment gates -->
+<!-- ref: ./CODEX-2026-10-22-doctor-ack-next-model-handoff.md — fresh-model priority-#1 pickup -->
+<!-- ref: ./KIRO-2026-10-22-doctor-fault-ack-design-review-handoff.md — priority-#1 Claude design and implementation review pickup -->
+<!-- src: ../../cpu_tripwire.py — fault policy and candidate acknowledgment integration -->

@@ -222,6 +222,31 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "Issues/incremental-commit-holds-global-write-lock.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/issues-and-handoffs-exist-only-as-untracked-files.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/launcher-sessions-cannot-use-git-over-ssh.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/raw-selftest-monthly-timer-missing.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "Issues/trail-vs-plain-grep-unmeasured-for-claude-and-codex.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "LICENSE",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -388,6 +413,26 @@
     },
     {
       "path": "cg2_rollback_baseline.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "chroma_embed_attestation.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "chroma_embed_first_write.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "chroma_embed_identity.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "chroma_embed_model_names.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -663,6 +708,21 @@
     },
     {
       "path": "cpu_tripwire.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "cpu_tripwire_ack.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "cpu_tripwire_cli.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "cpu_tripwire_events.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -1757,6 +1817,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/backup/restic-personal-projects.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/builder-reference.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -1947,6 +2012,41 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/inter-model/CLAUDE-2026-10-31-arch-finance-adversarial-review-codex-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-10-31-arch-finance-pre-pc-work-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-11-23-trail-code-initiation-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-11-23-trail-handoff-codex-adversarial-review-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-11-24-chroma-embed-identity-codex-adversarial-review-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-11-24-chroma-embed-identity-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CLAUDE-2026-12-03-trail-session-leftovers-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/inter-model/CLAUDE-SONNET-2026-06-25-global-planner-critique.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -2098,6 +2198,16 @@
     },
     {
       "path": "docs/inter-model/CODEX-2026-10-05-issue-286-live-activation-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CODEX-2026-10-22-doctor-ack-next-model-handoff.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/CODEX-LUNA-2026-10-21-issue-286-fence-ci-fixes-handoff.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -2608,6 +2718,11 @@
     },
     {
       "path": "docs/inter-model/KIRO-2026-10-17-issue-286-transform-compatibility-review.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/inter-model/KIRO-2026-10-22-doctor-fault-ack-design-review-handoff.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -3842,6 +3957,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/plans/ARCHITECTURE-doctor-fault-acknowledgment.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/plans/ARCHITECTURE-exclude-source-purge.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -4082,6 +4202,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/plans/EXECUTION-doctor-fault-acknowledgment.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/plans/EXECUTION-embedding-model-eval.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -4193,6 +4318,11 @@
     },
     {
       "path": "docs/plans/EXECUTION-watch-oom-stream-brief-metadata.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "docs/plans/FOLLOWUPS-chroma-embed-identity.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -5642,6 +5772,61 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/CLAIM-RESULTS.csv",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/FULL-REVIEW.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/INDEX.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/PILOT-GATES.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/REVIEW-MANIFEST.json",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/REVIEW.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/VERIFICATION-QUEUE.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/codex-second-opinion-2026-10-31.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/evidence/SOURCE-PASSAGES.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/evidence/plaid-directory-extract-2026-10-31.csv",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "reviews/arch-finance-adversarial-review-2026-10-31/evidence/plaid_us_institution_coverage_2026-10-31.csv",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "runtime_guard.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -6007,6 +6192,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "scripts/restic-personal-projects.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "scripts/restic_integrity_check.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -6243,6 +6433,16 @@
     },
     {
       "path": "systemd/convmem-watch.service.example",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "systemd/restic-personal-projects.service",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "systemd/restic-personal-projects.timer",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -6747,7 +6947,32 @@
       "reason": "combined-system maintenance file"
     },
     {
+      "path": "tests/test_chroma_embed_attestation.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_chroma_embed_attestation_census.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_chroma_embed_hardening.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_chroma_embed_identity.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "tests/test_chroma_flatten.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_chroma_production_embed_identity.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -6757,7 +6982,17 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "tests/test_chroma_readonly_scope.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "tests/test_chroma_restore_drill.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_chroma_store_embed_identity.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -6833,6 +7068,11 @@
     },
     {
       "path": "tests/test_cpu_tripwire.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_cpu_tripwire_ack.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -7264,6 +7504,11 @@
     {
       "path": "tests/test_issue_286_kiro_incremental_watcher.py",
       "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "class": "unrelated",
+      "path": "tests/test_issue_286_rollback_fresh_before_image.py",
       "reason": "outside the W0 maintenance inventory"
     },
     {
@@ -7743,6 +7988,11 @@
     },
     {
       "path": "tests/test_restic_offsite.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_restic_personal_projects.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -8423,7 +8673,7 @@
     },
     {
       "path": "chroma_store.py",
-      "sha256": "97bbdbbcaead8e2bd9f780d9147ddd347cecbdf16a684077757ba73be0f270ff",
+      "sha256": "baece48f9cac18f0d3ffa48be58859d87c092bd8fc2719197a525c76592c217d",
       "content_class": "python",
       "parser_mode": "python_ast_spans",
       "adapter_contract_version": "repository_knowledge_v1",
@@ -8440,7 +8690,7 @@
     },
     {
       "path": "chroma_write_store.py",
-      "sha256": "b10199cb0e9f7ea7861718afc2fb61cd5b45c16d03d6b0e3dc6dd726918908d5",
+      "sha256": "e72aeac1a4dc92e260dbde88e473ab3c124fc51d74bda6323eef944afd37a828",
       "content_class": "python",
       "parser_mode": "python_ast_spans",
       "adapter_contract_version": "repository_knowledge_v1",
@@ -8491,7 +8741,7 @@
     },
     {
       "path": "config.example.toml",
-      "sha256": "dc059d4311fd871ec501ecfef45bb3a90ec956917890bab69ef430d5e03717f5",
+      "sha256": "3e1794cb6fd047bbb83146ac0f6f457ea2377bf75c918a8ecf25dba1d609fd02",
       "content_class": "toml",
       "parser_mode": "toml_table_spans",
       "adapter_contract_version": "repository_knowledge_v1",
@@ -8576,7 +8826,7 @@
     },
     {
       "path": "convmem.py",
-      "sha256": "65ac6f6a91ca4e1b33a2c7c6618430ab7e38d704be0c89c5bc18d0288ae8ba01",
+      "sha256": "d71f3dda4fbc12b623df59c52d0b5227180d0fb28f2118246df8484f0e7c0bd5",
       "content_class": "python",
       "parser_mode": "python_ast_spans",
       "adapter_contract_version": "repository_knowledge_v1",
@@ -9018,7 +9268,7 @@
     },
     {
       "path": "ingest.py",
-      "sha256": "6850a28ceb793d3820fe3df9f455d6b7dd08f5871072852cca5e68cc93b4ef1b",
+      "sha256": "38c09d01e6a0d2e699c6280661aeb1e6d384d79fba4504a6e675a78aa5d67a4e",
       "content_class": "python",
       "parser_mode": "python_ast_spans",
       "adapter_contract_version": "repository_knowledge_v1",
@@ -9579,7 +9829,7 @@
     },
     {
       "path": "tests/test_shadow_writer_gate_c3.py",
-      "sha256": "bfa90a157cc03ea094816d4935327b385097d7ef97b274f92b4a549aea467f66",
+      "sha256": "c60e8adf54161c05b392e7600fab69db9891c510620f5c1b0db33796fbfae3c5",
       "content_class": "python",
       "parser_mode": "python_ast_spans",
       "adapter_contract_version": "repository_knowledge_v1",

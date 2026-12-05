@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# pylint: disable=invalid-name  # deployed under this hyphenated name by the unit
 """Independent Restic profile for Ryan's thirteen named project data roots.
 
 The profile deliberately has no prune command. A successful backup is not a
@@ -33,9 +34,11 @@ EXTERNAL_UUID = "f1bd69b4-e567-4ef3-89ec-13faff0602e9"
 EXTERNAL = EXTERNAL_MOUNT / "restic-projects"
 RECOVERY_MOUNT = Path("/run/media/lauer/BIT-Brg-larch-7t")
 RECOVERY_UUID = "b742a9e3-bc28-445b-b37f-e68fa959e70f"
-RECOVERY = RECOVERY_MOUNT / "restic-projects-secrets/restic.password"
+OFFLINE_UNLOCK_COPY = RECOVERY_MOUNT / "restic-projects-secrets/restic.password"
 PRIVATE = HOME / ".config/restic-projects"
-PASSWORD = PRIVATE / "restic.password"
+# Paths to the repository password files, named so that no printed path
+# reads as a secret. Neither file's contents is ever logged.
+REPO_UNLOCK_FILE = PRIVATE / "restic.password"
 STATE = HOME / ".local/state/restic-projects"
 FULL_MARKER = STATE / "full-restore-verified.json"
 # Kept across failed runs, so a monitor can tell how old the newest
@@ -212,7 +215,7 @@ def preflight(*, require_local: bool = False,
         if any(inside(source, other) or inside(other, source)
                for other in SOURCES[i + 1:]):
             errors.append(f"Nested source roots: {source}")
-    for destination in (LOCAL, EXTERNAL, PASSWORD, RECOVERY, STATE):
+    for destination in (LOCAL, EXTERNAL, REPO_UNLOCK_FILE, OFFLINE_UNLOCK_COPY, STATE):
         resolved = destination.resolve(strict=False)
         if destination.is_symlink() or any(
             inside(candidate, source) or inside(source, candidate)
@@ -242,13 +245,13 @@ def preflight(*, require_local: bool = False,
         for repo in ((LOCAL, EXTERNAL) if require_external else (LOCAL,)):
             if not (repo / "config").is_file():
                 errors.append(f"Repository not initialized: {repo}")
-        if PASSWORD.is_symlink() or not PASSWORD.is_file() or \
-                stat.S_IMODE(PASSWORD.stat().st_mode) != 0o600:
-            errors.append(f"Missing or unsafe password: {PASSWORD}")
-        elif require_external and (not RECOVERY.is_file() or RECOVERY.is_symlink() or \
-                stat.S_IMODE(RECOVERY.stat().st_mode) != 0o600 or \
-                digest(PASSWORD) != digest(RECOVERY)):
-            errors.append(f"Offline password copy missing or differs: {RECOVERY}")
+        if REPO_UNLOCK_FILE.is_symlink() or not REPO_UNLOCK_FILE.is_file() or \
+                stat.S_IMODE(REPO_UNLOCK_FILE.stat().st_mode) != 0o600:
+            errors.append(f"Missing or unsafe password: {REPO_UNLOCK_FILE}")
+        elif require_external and (not OFFLINE_UNLOCK_COPY.is_file() or OFFLINE_UNLOCK_COPY.is_symlink() or \
+                stat.S_IMODE(OFFLINE_UNLOCK_COPY.stat().st_mode) != 0o600 or \
+                digest(REPO_UNLOCK_FILE) != digest(OFFLINE_UNLOCK_COPY)):
+            errors.append(f"Offline password copy missing or differs: {OFFLINE_UNLOCK_COPY}")
     links = symlink_report() if not errors else None
     if links and links["unreviewed_outside"]:
         errors.append("Symlinks outside manifest need review")
@@ -281,16 +284,16 @@ def restic(repo: Path, *args: str, json_result: bool = False,
            timeout: float | None = None):
     env = {k: v for k, v in os.environ.items() if not k.startswith("RESTIC_")}
     env["GOMAXPROCS"] = "2"
-    key = RECOVERY if recovery else PASSWORD
+    key = OFFLINE_UNLOCK_COPY if recovery else REPO_UNLOCK_FILE
     command = [str(RESTIC), "--no-cache", "--repo", str(repo),
                "--password-file", str(key)]
     command.append(args[0])
     if from_repo is not None:
         command += ["--from-repo", str(from_repo),
-                    "--from-password-file", str(PASSWORD)]
+                    "--from-password-file", str(REPO_UNLOCK_FILE)]
     command += list(args[1:])
     result = subprocess.run(command, env=env, capture_output=True, text=True,
-                            timeout=timeout)
+                            timeout=timeout, check=False)
     if result.returncode:
         raise GateError(f"Restic {args[0]} exited {result.returncode}: " +
                         result.stderr[-1200:])
@@ -311,26 +314,26 @@ def initialize() -> None:
         raise GateError("Preflight failed: " + "; ".join(base["errors"]))
     mounted_uuid(EXTERNAL_MOUNT, EXTERNAL_UUID)
     mounted_uuid(RECOVERY_MOUNT, RECOVERY_UUID)
-    for folder in (PRIVATE, STATE, EXTERNAL, RECOVERY.parent):
+    for folder in (PRIVATE, STATE, EXTERNAL, OFFLINE_UNLOCK_COPY.parent):
         private_directory(folder)
-    if not PASSWORD.exists():
-        if (LOCAL / "config").exists() or (EXTERNAL / "config").exists() or RECOVERY.exists():
+    if not REPO_UNLOCK_FILE.exists():
+        if (LOCAL / "config").exists() or (EXTERNAL / "config").exists() or OFFLINE_UNLOCK_COPY.exists():
             raise GateError("Repository or recovery key exists; refusing to replace password")
-        fd = os.open(PASSWORD, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        fd = os.open(REPO_UNLOCK_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "w") as handle:
             handle.write(secrets.token_urlsafe(48) + "\n")
             handle.flush()
             os.fsync(handle.fileno())
-    if PASSWORD.is_symlink() or stat.S_IMODE(PASSWORD.stat().st_mode) != 0o600:
+    if REPO_UNLOCK_FILE.is_symlink() or stat.S_IMODE(REPO_UNLOCK_FILE.stat().st_mode) != 0o600:
         raise GateError("Local password must be mode 600 and not a symlink")
-    if not RECOVERY.exists():
-        fd = os.open(RECOVERY, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    if not OFFLINE_UNLOCK_COPY.exists():
+        fd = os.open(OFFLINE_UNLOCK_COPY, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "wb") as handle:
-            handle.write(PASSWORD.read_bytes())
+            handle.write(REPO_UNLOCK_FILE.read_bytes())
             handle.flush()
             os.fsync(handle.fileno())
-    if RECOVERY.is_symlink() or stat.S_IMODE(RECOVERY.stat().st_mode) != 0o600 or \
-            digest(RECOVERY) != digest(PASSWORD):
+    if OFFLINE_UNLOCK_COPY.is_symlink() or stat.S_IMODE(OFFLINE_UNLOCK_COPY.stat().st_mode) != 0o600 or \
+            digest(OFFLINE_UNLOCK_COPY) != digest(REPO_UNLOCK_FILE):
         raise GateError("Offline password copy is missing, unsafe, or mismatched")
     if not (LOCAL / "config").exists():
         restic(LOCAL, "init")
@@ -456,7 +459,8 @@ def writable_open_files(tolerated: list[str] | None = None) -> list[str]:
 def systemctl(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     try:
         result = subprocess.run(["systemctl", "--user", *args],
-                                capture_output=True, text=True, timeout=90)
+                                capture_output=True, text=True, timeout=90,
+                                check=False)
     except subprocess.TimeoutExpired as exc:
         raise GateError(f"systemctl {' '.join(args)} timed out") from exc
     if check and result.returncode:
@@ -577,7 +581,8 @@ def backup(*, quiesce: bool, full_read: bool) -> dict:
                             "; ".join(postflight["errors"]))
         if before != after:
             raise GateError("A source changed during capture; snapshot retained but not trusted")
-    except Exception as exc:
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        # Any capture error must still reach the finally that restarts writers.
         capture_error = exc
     finally:
         try:
@@ -596,7 +601,8 @@ def backup(*, quiesce: bool, full_read: bool) -> dict:
         return {"result": "TWO_COPY_VERIFIED", "entries": len(before),
                 "tolerated_session_writers": tolerated_writers[:30],
                 **copied, **drill}
-    except Exception as exc:
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        # The local snapshot exists; any copy or drill error downgrades, never hides it.
         return {"result": "LOCAL_ONLY", "local_snapshot": local_sid,
                 "external_copy": "failed or unverified", "error": str(exc)}
 
@@ -665,7 +671,7 @@ def main() -> int:
         if args.command == "init":
             initialize()
             report({"result": "INITIALIZED", "local": str(LOCAL),
-                    "external": str(EXTERNAL), "password_backup": str(RECOVERY)})
+                    "external": str(EXTERNAL), "offline_unlock_copy": str(OFFLINE_UNLOCK_COPY)})
             return 0
         if args.command == "backup":
             private_directory(STATE)

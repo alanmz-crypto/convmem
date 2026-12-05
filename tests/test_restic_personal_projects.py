@@ -53,6 +53,7 @@ def test_external_failure_keeps_local_snapshot_distinct():
                               side_effect=[(inventory, [sample]), (inventory, [sample])]), \
             mock.patch.object(profile, "snapshot_id", return_value=sid), \
             mock.patch.object(profile, "exact_snapshot"), \
+            mock.patch.object(profile, "preflight", return_value={"ok": True, "errors": []}), \
             mock.patch.object(profile, "copy_and_verify",
                               side_effect=profile.GateError("drive absent")):
         result = profile.backup(quiesce=True, full_read=False)
@@ -81,7 +82,7 @@ def test_copy_uses_explicit_source_repository_flags_after_subcommand():
     index = command.index("copy")
     assert command[index + 1:index + 5] == [
         "--from-repo", str(profile.LOCAL),
-        "--from-password-file", str(profile.PASSWORD),
+        "--from-password-file", str(profile.REPO_UNLOCK_FILE),
     ]
     assert command[-1] == "f" * 64
 
