@@ -121,10 +121,14 @@ def test_reviewed_adjacent_directories_pass_and_new_ones_block(tmp_path):
                  "ryan-index-preview-backups", "ryan-index-preview",
                  "unrelated-tool"):
         (share / name).mkdir(parents=True)
+    (share / "ryan-index-preview-backups/2026-11-26_pre-refresh").mkdir()
     sources = (share / "ryan-index-preview",)
     with mock.patch.object(profile, "SHARE", share), \
             mock.patch.object(profile, "SOURCES", sources):
         assert profile.unreviewed_adjacent() == []
+        (share / "ryan-index-preview-backups/2026-12-20_pre-refresh").mkdir()
+        assert profile.unreviewed_adjacent() == ["ryan-index-preview-backups"]
+        (share / "ryan-index-preview-backups/2026-12-20_pre-refresh").rmdir()
         (share / "ryan-something-new").mkdir()
         (share / "butsaba-new-store").mkdir()
         assert profile.unreviewed_adjacent() == [
@@ -153,6 +157,16 @@ def test_success_marker_survives_a_later_failed_run(tmp_path):
     assert success == {"timestamp_utc": "2026-12-05T09:59:22+00:00",
                        "local_snapshot": "a" * 64,
                        "external_snapshot": "b" * 64}
+
+
+@pytest.mark.parametrize("result", ["LOCAL_ONLY", "COPY_CHECKED", "FAIL"])
+def test_unverified_first_run_writes_no_success_marker(tmp_path, result):
+    state = tmp_path / "state"
+    with mock.patch.object(profile, "STATE", state), \
+            mock.patch.object(profile, "SUCCESS_MARKER", state / "last-success.json"):
+        profile.save_report({"result": result, "local_snapshot": "a" * 64})
+    assert (state / "last-run.json").is_file()
+    assert not (state / "last-success.json").exists()
 
 
 # ref: ../scripts/restic-personal-projects.py — source, lineage, and result boundaries
