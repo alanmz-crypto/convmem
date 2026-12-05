@@ -1817,6 +1817,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "docs/backup/restic-personal-projects.md",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "docs/builder-reference.md",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -6187,6 +6192,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "scripts/restic-personal-projects.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "scripts/restic_integrity_check.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
@@ -6423,6 +6433,16 @@
     },
     {
       "path": "systemd/convmem-watch.service.example",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "systemd/restic-personal-projects.service",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "systemd/restic-personal-projects.timer",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
@@ -7968,6 +7988,11 @@
     },
     {
       "path": "tests/test_restic_offsite.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
+      "path": "tests/test_restic_personal_projects.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
     },
