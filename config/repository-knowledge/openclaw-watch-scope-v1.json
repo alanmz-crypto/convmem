@@ -7127,6 +7127,11 @@
       "reason": "outside the W0 maintenance inventory"
     },
     {
+      "path": "tests/test_doctor_personal_projects_backup.py",
+      "class": "unrelated",
+      "reason": "outside the W0 maintenance inventory"
+    },
+    {
       "path": "tests/test_eval_corpus_core.py",
       "class": "unrelated",
       "reason": "outside the W0 maintenance inventory"
