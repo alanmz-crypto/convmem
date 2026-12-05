@@ -160,6 +160,71 @@ def test_success_marker_survives_a_later_failed_run(tmp_path):
                        "external_snapshot": "b" * 64}
 
 
+def test_only_crush_inside_its_own_store_is_tolerated(tmp_path):
+    root = tmp_path / "project"
+    with mock.patch.object(profile, "SOURCES", (root,)):
+        assert profile.tolerated_session_writer("crush", root / ".crush/crush.db")
+        assert profile.tolerated_session_writer("crush", root / ".crush/logs/crush.log")
+        assert not profile.tolerated_session_writer("crush", root / "notes.md")
+        assert not profile.tolerated_session_writer("crush", root / "sub/.crush/crush.db")
+        assert not profile.tolerated_session_writer("python3", root / ".crush/crush.db")
+
+
+def test_live_descriptors_split_into_blocking_and_tolerated(tmp_path):
+    root = tmp_path / "project"
+    (root / ".crush").mkdir(parents=True)
+    comm = Path("/proc/self/comm").read_text(encoding="utf-8").strip()
+    with open(root / ".crush/crush.db", "ab") as store, \
+            open(root / "data.txt", "ab") as data, \
+            mock.patch.object(profile, "SOURCES", (root,)), \
+            mock.patch.object(profile, "TOLERATED_SESSION_WRITERS", {comm: ".crush"}):
+        tolerated: list[str] = []
+        blocking = profile.writable_open_files(tolerated)
+        assert store and data
+    assert [entry for entry in blocking if entry.endswith("data.txt")]
+    assert not [entry for entry in blocking if "/.crush/" in entry]
+    assert [entry for entry in tolerated if entry.endswith(".crush/crush.db")]
+
+
+def _capture(inventories, tolerated):
+    def fake_open_files(collect=None):
+        collect.extend(tolerated)
+        return []
+    with mock.patch.object(profile, "require_local_ready"), \
+            mock.patch.object(profile, "restic", return_value="json output"), \
+            mock.patch.object(profile, "quiesce_services", return_value=[]), \
+            mock.patch.object(profile, "restart_services"), \
+            mock.patch.object(profile, "writable_open_files", side_effect=fake_open_files), \
+            mock.patch.object(profile, "source_inventory", side_effect=inventories), \
+            mock.patch.object(profile, "snapshot_id", return_value="d" * 64), \
+            mock.patch.object(profile, "exact_snapshot"), \
+            mock.patch.object(profile, "preflight", return_value={"ok": True, "errors": []}), \
+            mock.patch.object(profile, "copy_and_verify",
+                              return_value={"local_snapshot": "d" * 64,
+                                            "external_snapshot": "e" * 64}), \
+            mock.patch.object(profile, "restore_drill", return_value={}):
+        return profile.backup(quiesce=True, full_read=False)
+
+
+def test_tolerated_session_that_writes_during_capture_still_fails():
+    sample = Path("/tmp/example")
+    before = {"/r/.crush/crush.db-wal": {"sha256": "1" * 64}}
+    after = {"/r/.crush/crush.db-wal": {"sha256": "2" * 64}}
+    writers = ["pid=7 path=/r/.crush/crush.db-wal"]
+    result = _capture([(before, [sample]), (after, [sample])], writers)
+    assert result["result"] == "FAIL"
+    assert "A source changed during capture" in result["error"]
+    assert result["tolerated_session_writers"] == writers
+
+
+def test_idle_tolerated_session_is_reported_on_success():
+    sample = Path("/tmp/example")
+    inventory = {"/r/.crush/crush.db": {"sha256": "1" * 64}}
+    writers = ["pid=7 path=/r/.crush/crush.db"]
+    result = _capture([(inventory, [sample]), (inventory, [sample])], writers)
+    assert result["result"] == "TWO_COPY_VERIFIED"
+    assert result["tolerated_session_writers"] == writers
+
 @pytest.mark.parametrize("result", ["LOCAL_ONLY", "COPY_CHECKED", "FAIL"])
 def test_unverified_first_run_writes_no_success_marker(tmp_path, result):
     state = tmp_path / "state"
