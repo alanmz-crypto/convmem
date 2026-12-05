@@ -173,7 +173,7 @@ def test_only_crush_inside_its_own_store_is_tolerated(tmp_path):
 def test_live_descriptors_split_into_blocking_and_tolerated(tmp_path):
     root = tmp_path / "project"
     (root / ".crush").mkdir(parents=True)
-    comm = Path("/proc/self/comm").read_text().strip()
+    comm = Path("/proc/self/comm").read_text(encoding="utf-8").strip()
     with open(root / ".crush/crush.db", "ab") as store, \
             open(root / "data.txt", "ab") as data, \
             mock.patch.object(profile, "SOURCES", (root,)), \

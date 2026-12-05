@@ -420,6 +420,17 @@ def tolerated_session_writer(comm: str, target: Path) -> bool:
         inside(target, root / store) for root in SOURCES)
 
 
+def _writable_source_target(proc: Path, fd: Path) -> Path | None:
+    """The source path a descriptor has open for writing, or None."""
+    target = Path(os.readlink(fd))
+    if not any(inside(target, root) for root in SOURCES):
+        return None
+    flags = next(line.split()[1] for line in
+                 (proc / "fdinfo" / fd.name).read_text().splitlines()
+                 if line.startswith("flags:"))
+    return target if int(flags, 8) & os.O_ACCMODE else None
+
+
 def writable_open_files(tolerated: list[str] | None = None) -> list[str]:
     """Find currently open writable descriptors into a requested root.
 
@@ -436,21 +447,16 @@ def writable_open_files(tolerated: list[str] | None = None) -> list[str]:
             comm = (proc / "comm").read_text().strip()
             for fd in (proc / "fd").iterdir():
                 try:
-                    target = Path(os.readlink(fd))
-                    if not any(inside(target, root) for root in SOURCES):
-                        continue
-                    flags = next(line.split()[1] for line in
-                                 (proc / "fdinfo" / fd.name).read_text().splitlines()
-                                 if line.startswith("flags:"))
-                    if int(flags, 8) & os.O_ACCMODE:
-                        entry = f"pid={proc.name} path={target}"
-                        if tolerated_session_writer(comm, target):
-                            if tolerated is not None:
-                                tolerated.append(entry)
-                        else:
-                            found.append(entry)
+                    target = _writable_source_target(proc, fd)
                 except FileNotFoundError:
                     continue
+                if target is None:
+                    continue
+                entry = f"pid={proc.name} path={target}"
+                if not tolerated_session_writer(comm, target):
+                    found.append(entry)
+                elif tolerated is not None:
+                    tolerated.append(entry)
         except (FileNotFoundError, PermissionError):
             continue
     return found[:30]
