@@ -21,6 +21,10 @@ Any new socket or pipe pattern blocks the next capture for review.
 `butsaba-google-backup` and `butsaba-drive-tools` appeared after the request.
 They were reviewed on 2026-10-21 and belong to the separately managed Google
 integration backup. They are explicitly outside this thirteen-root profile.
+`ryan-index-preview-backups` appeared on 2026-11-26 and blocked every
+scheduled run from then until 2026-12-05. It holds one hand-made undo archive
+of state inside the `ryan-index-preview` root, which this profile already
+captures, so it was reviewed on 2026-12-05 as outside the profile too.
 Any other new top-level `butsaba*` or `ryan*` directory in `.local/share`
 blocks preflight until reviewed.
 

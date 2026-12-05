@@ -115,4 +115,26 @@ def test_reviewed_socket_is_transient_and_fifo_entry_is_inventoried():
         assert len(samples) == 2
 
 
+def test_reviewed_adjacent_directories_pass_and_new_ones_block(tmp_path):
+    share = tmp_path / "share"
+    for name in ("butsaba-google-backup", "butsaba-drive-tools",
+                 "ryan-index-preview-backups", "ryan-index-preview",
+                 "unrelated-tool"):
+        (share / name).mkdir(parents=True)
+    sources = (share / "ryan-index-preview",)
+    with mock.patch.object(profile, "SHARE", share), \
+            mock.patch.object(profile, "SOURCES", sources):
+        assert profile.unreviewed_adjacent() == []
+        (share / "ryan-something-new").mkdir()
+        (share / "butsaba-new-store").mkdir()
+        assert profile.unreviewed_adjacent() == [
+            "butsaba-new-store", "ryan-something-new"]
+
+
+def test_live_reviewed_adjacent_set_is_exact():
+    assert profile.REVIEWED_ADJACENT == {
+        "butsaba-google-backup", "butsaba-drive-tools",
+        "ryan-index-preview-backups"}
+
+
 # ref: ../scripts/restic-personal-projects.py — source, lineage, and result boundaries

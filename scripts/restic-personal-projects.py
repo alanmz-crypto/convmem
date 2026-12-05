@@ -56,9 +56,14 @@ SOURCES = tuple(HOME / name for name in (
     ".local/share/ryan-index-preview",
 ))
 
-# Reviewed on 2026-10-21: these belong to the separate Google integration
-# backup profile, not the thirteen requested project-data roots.
-REVIEWED_ADJACENT = {"butsaba-google-backup", "butsaba-drive-tools"}
+# Reviewed on 2026-10-21: butsaba-google-backup and butsaba-drive-tools belong
+# to the separate Google integration backup profile, not the thirteen
+# requested project-data roots.
+# Reviewed on 2026-12-05: ryan-index-preview-backups holds a hand-made 7.5 MB
+# undo archive (2026-11-26) of state inside the ryan-index-preview root, which
+# this profile already captures. It is a derived copy, not a fourteenth root.
+REVIEWED_ADJACENT = {"butsaba-google-backup", "butsaba-drive-tools",
+                     "ryan-index-preview-backups"}
 WRITER_SERVICES = (
     "butsabad-email-ops.timer",
     "butsabad-email-ops.service",
@@ -163,6 +168,15 @@ def special_report() -> dict:
             "fifo_entries": fifos, "unreviewed": unreviewed[:20]}
 
 
+def unreviewed_adjacent() -> list[str]:
+    """Top-level butsaba*/ryan* directories in SHARE that nobody has scoped."""
+    adjacent = {p.name for p in SHARE.iterdir()
+                if p.is_dir() and (p.name.startswith("butsaba") or
+                                   p.name.startswith("ryan"))}
+    known = {p.name for p in SOURCES if p.parent == SHARE} | REVIEWED_ADJACENT
+    return sorted(adjacent - known)
+
+
 def preflight(*, require_local: bool = False,
               require_external: bool = False) -> dict:
     errors = []
@@ -188,11 +202,7 @@ def preflight(*, require_local: bool = False,
         mount = Path(entry)
         if any(inside(mount, source) for source in SOURCES):
             errors.append(f"Mounted filesystem inside a source needs review: {mount}")
-    adjacent = {p.name for p in SHARE.iterdir()
-                if p.is_dir() and (p.name.startswith("butsaba") or
-                                   p.name.startswith("ryan"))}
-    known = {p.name for p in SOURCES if p.parent == SHARE} | REVIEWED_ADJACENT
-    unreviewed = sorted(adjacent - known)
+    unreviewed = unreviewed_adjacent()
     if unreviewed:
         errors.append("New adjacent directories need scope review: " +
                       ", ".join(unreviewed))
