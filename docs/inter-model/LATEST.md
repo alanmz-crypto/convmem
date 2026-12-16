@@ -1,6 +1,6 @@
 # Latest cross-model handoff (single pointer)
 
-**Updated:** 2026-12-03
+**Updated:** 2026-12-16
 
 This file is intentionally short. It routes a new session to current state; it
 is not a status log, decision ledger, or archive. For live corpus and service
@@ -9,6 +9,14 @@ cross-arc snapshot and the linked arc brief below.
 
 ## Current routing
 
+- **Personal-projects backup: ON HOLD, failing since 2026-12-12 (2026-12-16, ad-hoc, Claude):**
+  #427, #428 and #430 are merged, but every backup run since 2026-12-12 08:45 UTC
+  refuses a new adjacent folder, `~/.local/share/ryan-packs-dedup-2026-12-12`. The
+  #428 doctor warning isn't live because the `runtime-main` checkout is 10 commits
+  behind. #430 merged without its requested review and isn't deployed. **Next
+  lane: Ryan** for all three. Start with the
+  [hold note](CLAUDE-2026-12-16-personal-projects-backup-on-hold-handoff.md).
+  No code, config or service change is authorized by this pointer.
 - **Trail-Code session loose ends: open, not urgent (2026-12-03, ad-hoc, Claude):**
   The chroma embed-identity work that session briefed is merged (#422 to #425).
   Still open, and filed as issue files on `docs/2026-12-03-trail-session-leftovers`:
